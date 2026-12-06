@@ -747,6 +747,10 @@
   ["pointerup", "click"].forEach(ev => $("shareBtn").addEventListener(ev, e => e.stopPropagation()));   // シェアを押してもう一度が始まらないように
   $("quitBtn").addEventListener("pointerup", () => press("Escape"));
   ["touchmove", "gesturestart", "dblclick"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+  // 画面を離れたら音を止めて休ませる(iPhone の上に「再生中」の表示が残らないように)。戻ってきて遊んでいる途中なら鳴らし直す
+  document.addEventListener("visibilitychange", () => { if (document.hidden) Sound.sleep(); else if (G.state === "play" || G.state === "count") Sound.wake(); });
+  addEventListener("pagehide", () => Sound.close());
+  addEventListener("pageshow", e => { if (e.persisted && G.state !== "title") toTitle(); });   // 戻る操作で途中から戻ったときはタイトルからやり直す
 
   /* ---------- 確認用メニュー(?demo を付けて開いたときだけ) ---------- */
   if (DEMO) {

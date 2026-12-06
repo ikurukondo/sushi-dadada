@@ -11,10 +11,14 @@
     return b;
   }
   let bgmTimer = 0, bgmMode = null, bgmStep = 0, bgmNext = 0, reachNodes = [];
+  let soundUntil = 0, capturing = false;   // 鳴らした音が鳴り終わる時刻(音の仕組みを休ませてよいかの判断)
   const PENTA = [0, 2, 4, 7, 9];
 
+  // iPhone のマナーモードでも鳴るよう、鳴らしている間だけ「音楽アプリと同じ扱い」にする。休むときは戻す
+  function session(type) { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) { /* 対応していないブラウザ */ } }
   function init() {
-    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* 対応していないブラウザ */ }
+    session("playback");
+    if (ctx && ctx.state === "closed") ctx = null;
     if (ctx) { if (ctx.state === "suspended") ctx.resume(); return; }
     ctx = new (global.AudioContext || global.webkitAudioContext)();
     comp = ctx.createDynamicsCompressor();
@@ -32,11 +36,15 @@
     const rvbGain = ctx.createGain(); rvbGain.gain.value = 0.35;
     jp.connect(shaper); shaper.connect(tame); tame.connect(jpOut); jpOut.connect(sfx); jpOut.connect(rvb); rvb.connect(rvbGain); rvbGain.connect(sfx);
   }
+  // 音を鳴らそうとしたときに休んでいたら起こす(画面が見えているときだけ)
+  function rouse() { if (ctx && ctx.state !== "running" && ctx.state !== "closed" && !document.hidden) { session("playback"); ctx.resume(); } }
   const now = () => ctx.currentTime;
   const hz = semi => 440 * Math.pow(2, (semi - 9) / 12);   // 0 = ド(C4)
 
   function tone(freq, t0, dur, o = {}) {
     if (!ctx) return;
+    rouse();
+    soundUntil = Math.max(soundUntil, t0 + dur);
     const { type = "sine", gain = 0.3, attack = 0.005, slideTo = 0, bus = sfx, lp = 0 } = o;
     const osc = ctx.createOscillator(), g = ctx.createGain();
     osc.type = type; osc.frequency.setValueAtTime(freq, t0);
@@ -53,6 +61,8 @@
   let noiseBuf = null;
   function noise(t0, dur, o = {}) {
     if (!ctx) return;
+    rouse();
+    soundUntil = Math.max(soundUntil, t0 + dur);
     const { gain = 0.3, type = "bandpass", f0 = 2000, f1 = 0, q = 1, bus = sfx } = o;
     if (!noiseBuf) {
       noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
@@ -126,7 +136,13 @@
   const S = {
     init,
     // 鳴っている音をそのまま録るための出口(録画用)
-    capture() { init(); const dest = ctx.createMediaStreamDestination(); comp.connect(dest); return dest.stream; },
+    capture() { init(); capturing = true; const dest = ctx.createMediaStreamDestination(); comp.connect(dest); return dest.stream; },
+    // 音を止めて、音の仕組みを休ませる(画面を離れたとき)。打てばまた init で戻る
+    sleep() { if (ctx && ctx.state === "running" && !capturing) ctx.suspend(); session("auto"); },
+    // ページを閉じるときは片付ける
+    close() { clearInterval(bgmTimer); bgmTimer = 0; bgmMode = null; if (ctx && ctx.state !== "closed" && !capturing) { ctx.close(); ctx = null; noiseBuf = null; } session("auto"); },
+    wake() { if (ctx && ctx.state !== "running" && ctx.state !== "closed") { session("playback"); ctx.resume(); } },
+    get state() { return ctx ? ctx.state : "none"; },
     get muted() { return muted; },
     toggleMute() { muted = !muted; if (master) master.gain.setTargetAtTime(muted ? 0 : 0.8, now(), 0.02); return muted; },
 
@@ -231,6 +247,10 @@
       bgmTimer = setInterval(schedule, 25);
     },
   };
+
+  setInterval(() => {
+    if (ctx && ctx.state === "running" && !bgmMode && !capturing && ctx.currentTime > soundUntil + 2) { ctx.suspend(); session("auto"); }
+  }, 1000);
 
   // 16分音符で先読みして並べる
   const CHORDS = [[0, 4, 7], [9, 12, 16], [5, 9, 12], [7, 11, 14]];
