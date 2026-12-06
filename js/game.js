@@ -3,6 +3,10 @@
   let W = 1280, H = 720, TALL = false;   // TALL=スマホ縦向きの並び
   let INPUT = "roma", KANA = false, NATIVE = false;   // INPUT=選んだ入力(kana/native/roma)。KANA=画面のかなキーボード、NATIVE=スマホのキーボード(縦向きのときだけ)
   const TOUCH = matchMedia("(pointer: coarse)").matches;
+  // ページが画面のいちばん下まであるか(Claudeアプリの中・ホーム画面から全画面で開いたとき)。
+  // ブラウザのタブで開いたときは、下にブラウザのバーがあるので、キーボードの下を空けない
+  const FULL_BLEED = (() => { try { return window.self !== window.top; } catch (e) { return true; } })()
+    || navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
   const $ = id => document.getElementById(id);
   const stage = $("stage"), game = $("game"), lane = $("lane"), belt = $("belt");
   const fx = Fx.createFx($("fx"), W, H);
@@ -48,7 +52,7 @@
     NATIVE = TALL && INPUT === "native"; stage.classList.toggle("mode-native", NATIVE);
     stage.style.width = W + "px"; stage.style.height = H + "px";
     // スマホのキーボードは画面の下を覆うので、その分を空けてゲームを上に詰める(高さが分かればそれ、分からなければ画面の45%)
-    let kb = !TALL ? 0 : KANA ? 520 : Math.round(Math.min(540, Math.max(420, H * 0.34)));
+    let kb = !TALL ? 0 : KANA ? (FULL_BLEED ? 520 : 402) : Math.round(Math.min(540, Math.max(420, H * 0.34)));   // かな: キー4段(390)＋下の空き(全画面130・タブ12)
     if (NATIVE) {
       const vv = window.visualViewport, cover = vv ? innerHeight - vv.height : 0;
       kb = cover > 120 ? Math.round(cover * 720 / innerWidth) : Math.round(H * 0.45);
