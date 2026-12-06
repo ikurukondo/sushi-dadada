@@ -326,7 +326,9 @@ body { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP"
 .fk.hit, .fn.hit { animation: fkHit .16s; }
 @keyframes fkHit { 0% { background: #6e6e6e; } }
 .fk .pop { display: none; position: absolute; left: 50%; top: 50%; width: 384px; height: 264px; margin: -132px 0 0 -192px; z-index: 20; pointer-events: none; }
-.fk.down .pop { display: block; }
+.fk.press { background: #6e6e6e; }
+.fk.guide .pop, .fk.flick .pop { display: block; }
+.fk.flick:not(.guide) .pop em:not(.on) { display: none; }
 .fk .pop em { position: absolute; width: 124px; height: 84px; display: flex; align-items: center; justify-content: center; font: 900 44px/1 "Hiragino Sans", "Noto Sans JP", sans-serif; font-style: normal;
   color: #fff; background: #5c5c5c; border-radius: 15px; box-shadow: 0 6px 18px #000a; }
 .fk .pop em[data-d="0"] { left: 130px; top: 90px; }

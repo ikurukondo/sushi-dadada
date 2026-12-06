@@ -677,21 +677,33 @@
   $("kbk").querySelectorAll(".fk, .fn").forEach(Haptic.attach);
   function commitFlick(id) {
     const f = flicks.get(id); if (!f) return;
-    flicks.delete(id); f.b.classList.remove("down");
+    flicks.delete(id); clearTimeout(f.timer); f.b.classList.remove("press", "guide", "flick");
     const ch = Kana.KEYS.find(x => x[0] === f.b.dataset.k)[1][f.d];
-    if (ch) { retrigger(f.b, "hit"); press(ch); }
+    if (ch) press(ch);
+  }
+  // キーとキーの間を押しても、いちばん近いキーにする(iPhone と同じ)
+  function keyAt(x, y) {
+    let best = null, bd = Infinity;
+    $("kbk").querySelectorAll(".fk, .fn").forEach(k => {
+      const r = k.getBoundingClientRect(), dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom), d = dx * dx + dy * dy;
+      if (d < bd) { bd = d; best = k; }
+    });
+    return best;
   }
   $("kbk").addEventListener("pointerdown", e => {
-    const fb = e.target.closest(".fn"), b = e.target.closest(".fk");
-    if (!fb && !b) return;
+    const key = e.target.closest(".fk, .fn") || keyAt(e.clientX, e.clientY);
+    if (!key) return;
     e.preventDefault();
     [...flicks.keys()].forEach(id => { if (id !== e.pointerId) commitFlick(id); });   // 前の指の字を先に入れる
     Haptic.tap();
-    if (fb) { if (fb.dataset.fn === "bs") { retrigger(fb, "hit"); press("BS"); } return; }
-    if (b.dataset.k === "MOD") { retrigger(b, "hit"); press("MOD"); return; }      // ^^ は押した瞬間に効かせる
-    try { b.setPointerCapture(e.pointerId); } catch (err) { /* 動作確認の疑似タッチでは取れない */ }
-    flicks.set(e.pointerId, { b, x: e.clientX, y: e.clientY, d: 0, max: 0, mx: 0, my: 0 });
-    b.classList.add("down"); popAt(b, 0);
+    if (key.classList.contains("fn")) { retrigger(key, "hit"); if (key.dataset.fn === "bs") press("BS"); return; }
+    if (key.dataset.k === "MOD") { retrigger(key, "hit"); press("MOD"); return; }      // ^^ は押した瞬間に効かせる
+    try { key.setPointerCapture(e.pointerId); } catch (err) { /* 動作確認の疑似タッチでは取れない */ }
+    const f = { b: key, x: e.clientX, y: e.clientY, d: 0, max: 0, mx: 0, my: 0 };
+    // 押した瞬間はキーが明るくなるだけ。動かさずに長押ししたときだけ、十字の案内を出す(iPhone と同じ)
+    f.timer = setTimeout(() => { if (flicks.get(e.pointerId) === f && !f.d) { key.classList.add("guide"); popAt(key, 0); } }, 400);
+    flicks.set(e.pointerId, f);
+    key.classList.add("press");
   });
   $("kbk").addEventListener("pointermove", e => {
     const f = flicks.get(e.pointerId); if (!f) return;
@@ -699,7 +711,7 @@
     const dx = e.clientX - f.x, dy = e.clientY - f.y, dist = Math.hypot(dx, dy);
     if (dist > f.max) { f.max = dist; f.mx = dx; f.my = dy; }
     const d = dirFor(f.b.dataset.k, f.mx, f.my);
-    if (d !== f.d) { f.d = d; popAt(f.b, d); }
+    if (d !== f.d) { f.d = d; popAt(f.b, d); f.b.classList.toggle("flick", d > 0); }   // 弾いた向きの字だけを吹き出しで出す
   });
   // 指を離したら確定。システムに取り消された場合も、そこまでの向きで確定する
   $("kbk").addEventListener("pointerup", e => commitFlick(e.pointerId));
