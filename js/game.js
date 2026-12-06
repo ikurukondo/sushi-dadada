@@ -28,7 +28,7 @@
   const IS_LOCAL = location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
   const DEMO = IS_LOCAL && new URLSearchParams(location.search).has("demo");   // 公開したページでは当たりを仕込めないようにする
   // シェアするときに貼る、このゲームのURL(公開先が決まったらここに入れる。空なら開いているページのURL)
-  const SHARE_URL = "https://ikurukondo.github.io/sushi-dadada/";
+  const SHARE_URL = "https://dopada.vercel.app/";
   const LOG = [];
   const log = (ev, o = {}) => { if (DEMO) LOG.push({ t: Math.round(performance.now()), ev, ...o }); };
 
