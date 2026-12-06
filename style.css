@@ -188,7 +188,8 @@ body { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP"
 /* ---------- 画面(はじめ・カウント・結果) ---------- */
 .screen { position: absolute; inset: 0; z-index: 30; display: none; flex-direction: column; align-items: center; justify-content: center; }
 .screen.on { display: flex; }
-#scrTitle { background: radial-gradient(ellipse at 50% 40%, #24345e, #0b1022 70%); }
+#scrTitle { background: radial-gradient(ellipse at 50% 38%, #3a1f5e 0%, #1a1440 40%, #070615 80%); overflow: hidden; }
+#scrTitle > :not(.tbg) { position: relative; z-index: 1; }
 .logo { display: flex; flex-direction: row; align-items: baseline; justify-content: center; gap: 6px; font-weight: 900; line-height: 1; white-space: nowrap; }
 .lead { margin-top: 26px; font-size: 24px; font-weight: 700; line-height: 1.6; text-align: center; color: #e8e2d6; }
 .legend { display: flex; gap: 34px; margin-top: 34px; }
@@ -384,3 +385,56 @@ body { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP"
 @keyframes glowHue { 0% { --glow: #ff4dd2; } 33% { --glow: #4dd2ff; } 66% { --glow: #ffe066; } 100% { --glow: #ff4dd2; } }
 @keyframes twinkle { 0%, 100% { transform: rotate(0) scale(1); filter: brightness(1); } 50% { transform: rotate(20deg) scale(1.22); filter: brightness(1.6); } }
 @property --glow { syntax: "<color>"; inherits: false; initial-value: #ff4dd2; }
+
+/* ---------- タイトル画面の背景: ゴージャスに光らせる ---------- */
+.tbg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.tbg i { position: absolute; display: block; }
+/* ロゴの後ろで回る放射状の光(金色と虹色を逆向きに) */
+.rays { left: 50%; top: var(--raysY, 25%); width: 2600px; height: 2600px; margin: -1300px 0 0 -1300px; border-radius: 50%; will-change: transform;
+  -webkit-mask-image: radial-gradient(circle, #000 0 8%, rgba(0,0,0,.6) 22%, transparent 48%); mask-image: radial-gradient(circle, #000 0 8%, rgba(0,0,0,.6) 22%, transparent 48%); }
+.rays.r1 { background: repeating-conic-gradient(from 0deg, rgba(255, 214, 90, .30) 0deg 5deg, transparent 5deg 15deg); animation: rot 36s linear infinite; }
+.rays.r2 { background: repeating-conic-gradient(from 7deg, rgba(255, 77, 210, .18) 0deg 3deg, transparent 3deg 9deg, rgba(77, 210, 255, .18) 9deg 12deg, transparent 12deg 18deg); animation: rot 54s linear infinite reverse; mix-blend-mode: screen; }
+@keyframes rot { to { transform: rotate(360deg); } }
+/* 左右に行き来するスポットライト */
+.spot { top: -20%; width: 900px; height: 140%; mix-blend-mode: screen; will-change: transform; filter: blur(2px); }
+.spot.s1 { left: -10%; background: radial-gradient(ellipse 45% 60% at 50% 10%, rgba(255, 90, 200, .38), transparent 70%); animation: sweep1 7s ease-in-out infinite alternate; }
+.spot.s2 { right: -10%; background: radial-gradient(ellipse 45% 60% at 50% 10%, rgba(80, 200, 255, .34), transparent 70%); animation: sweep2 8.5s ease-in-out infinite alternate; }
+@keyframes sweep1 { from { transform: translateX(-10%) rotate(-12deg); } to { transform: translateX(60%) rotate(14deg); } }
+@keyframes sweep2 { from { transform: translateX(10%) rotate(12deg); } to { transform: translateX(-60%) rotate(-14deg); } }
+/* 漂う光の玉 */
+.bokeh { inset: -30% 0 0 0; height: 160%; will-change: transform; mix-blend-mode: screen; }
+.bokeh.b1 { background:
+  radial-gradient(circle at 12% 30%, rgba(255, 210, 80, .35) 0 2.2%, transparent 4%),
+  radial-gradient(circle at 82% 22%, rgba(255, 90, 200, .32) 0 2.8%, transparent 4.8%),
+  radial-gradient(circle at 30% 72%, rgba(80, 220, 255, .30) 0 2%, transparent 3.8%),
+  radial-gradient(circle at 68% 64%, rgba(160, 120, 255, .30) 0 3%, transparent 5%),
+  radial-gradient(circle at 50% 90%, rgba(255, 240, 160, .30) 0 1.8%, transparent 3.4%),
+  radial-gradient(circle at 92% 80%, rgba(255, 120, 120, .28) 0 2.4%, transparent 4.2%);
+  animation: floatUp 14s linear infinite; }
+.bokeh.b2 { background:
+  radial-gradient(circle at 22% 12%, rgba(120, 255, 200, .26) 0 1.6%, transparent 3%),
+  radial-gradient(circle at 60% 40%, rgba(255, 200, 90, .28) 0 1.4%, transparent 2.8%),
+  radial-gradient(circle at 8% 60%, rgba(255, 110, 220, .26) 0 1.8%, transparent 3.2%),
+  radial-gradient(circle at 76% 50%, rgba(120, 200, 255, .26) 0 1.2%, transparent 2.6%),
+  radial-gradient(circle at 40% 30%, rgba(255, 255, 255, .22) 0 1%, transparent 2%);
+  animation: floatUp 9s linear infinite; animation-delay: -4s; }
+@keyframes floatUp { from { transform: translateY(0); } to { transform: translateY(-37.5%); } }
+/* またたく細かい光の粒 */
+.glit { inset: 0; background-image:
+  radial-gradient(circle, #fff 0 1px, transparent 2px), radial-gradient(circle, #ffe9a0 0 1px, transparent 2px), radial-gradient(circle, #bfe9ff 0 1px, transparent 2px);
+  background-size: 97px 89px, 131px 113px, 173px 151px; background-position: 0 0, 40px 60px, 90px 20px; animation: glitter 1.8s ease-in-out infinite alternate; }
+@keyframes glitter { 0% { opacity: .25; } 50% { opacity: .9; } 100% { opacity: .4; } }
+/* 四辺の電球(点滅が追いかけっこで流れる) */
+.bulbs { --b: 34px; filter: drop-shadow(0 0 6px #ffcf4d) drop-shadow(0 0 14px #ff9a0d); }
+.bulbs.bt, .bulbs.bb { left: 0; right: 0; height: 26px; background:
+  radial-gradient(circle at 50% 50%, #fffbe0 0 4px, #ffc93c 5px, transparent 8px) 0 50% / var(--b) 100% repeat-x,
+  radial-gradient(circle at 50% 50%, #5a3a10 0 4px, transparent 6px) calc(var(--b) / 2) 50% / var(--b) 100% repeat-x; animation: chaseX .5s steps(1) infinite; }
+.bulbs.bt { top: 4px; } .bulbs.bb { bottom: 4px; animation-direction: reverse; }
+.bulbs.bl, .bulbs.br { top: 30px; bottom: 30px; width: 26px; background:
+  radial-gradient(circle at 50% 50%, #fffbe0 0 4px, #ffc93c 5px, transparent 8px) 50% 0 / 100% var(--b) repeat-y,
+  radial-gradient(circle at 50% 50%, #5a3a10 0 4px, transparent 6px) 50% calc(var(--b) / 2) / 100% var(--b) repeat-y; animation: chaseY .5s steps(1) infinite; }
+.bulbs.bl { left: 4px; animation-direction: reverse; } .bulbs.br { right: 4px; }
+@keyframes chaseX { 0% { background-position: 0 50%, calc(var(--b) / 2) 50%; } 50% { background-position: calc(var(--b) / 2) 50%, 0 50%; } }
+@keyframes chaseY { 0% { background-position: 50% 0, 50% calc(var(--b) / 2); } 50% { background-position: 50% calc(var(--b) / 2), 50% 0; } }
+@media (prefers-reduced-motion: reduce) { .tbg i { animation: none !important; } }
+#stage.tall .rays { --raysY: 35%; }
