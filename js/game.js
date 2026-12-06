@@ -1,4 +1,4 @@
-// 寿司DA•DA•DA！！！ 本体。流れてくる皿のお題を打つと、フタが開いて皿の色(=当たり)が出る。
+// DOPA打☆ 本体。流れてくる皿のお題を打つと、フタが開いて皿の色(=当たり)が出る。
 (function () {
   let W = 1280, H = 720, TALL = false;   // TALL=スマホ縦向きの並び
   let INPUT = "roma", KANA = false, NATIVE = false;   // INPUT=選んだ入力(kana/native/roma)。KANA=画面のかなキーボード、NATIVE=スマホのキーボード(縦向きのときだけ)
@@ -561,8 +561,8 @@
     else Sound.reveal(rar === "sr" ? 2 : 1);
     await sleep(500); if (id !== runId) return;
     const url = SHARE_URL || (location.origin + location.pathname);
-    const text = `寿司DA•DA•DA！！！で ${yen(G.money)} 食べた🍣\n称号【${rar.toUpperCase()} ${name}】・本日の設定 ${G.settei}\n`;
-    $("shareBtn").href = "https://x.com/intent/post?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(url) + "&hashtags=" + encodeURIComponent("寿司DADADA");
+    const text = `DOPA打☆で ${yen(G.money)} 食べた🍣\n称号【${rar.toUpperCase()} ${name}】・本日の設定 ${G.settei}\n`;
+    $("shareBtn").href = "https://x.com/intent/post?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(url) + "&hashtags=" + encodeURIComponent("DOPA打");
     $("rKeys").classList.add("on"); G.resultReady = true;
   }
 
