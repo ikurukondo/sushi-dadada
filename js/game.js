@@ -769,6 +769,15 @@
     $("demoSettei").addEventListener("change", e => e.target.blur());
   }
 
+  // タイトルのロゴのまわりに、星のきらめきを出す
+  setInterval(() => {
+    if (G.state !== "title" || document.hidden) return;
+    const logo = document.querySelector(".logo"); if (!logo) return;
+    const st = stage.getBoundingClientRect(), r = logo.getBoundingClientRect();
+    const x = (r.left - st.left + Math.random() * r.width) / scale, y = (r.top - st.top + Math.random() * r.height) / scale;
+    fx.burst(x, y, { n: 1 + (Math.random() * 2 | 0), colors: ["#ffffff", "#fff3a0", "#ffe066", "#bfe9ff"], spd: 40, life: .8, size: 7 + Math.random() * 7, gravity: 0, kind: "star" });
+  }, 140);
+
   // はじめの画面の皿の見本
   $("legend").innerHTML = TIERS.map((t, i) => `<div class="chip"><span class="d t${i}"></span>${yen(t.price)}<em>${t.name}皿</em></div>`).join("");
   renderStack(-1);

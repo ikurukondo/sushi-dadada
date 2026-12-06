@@ -190,8 +190,6 @@ body { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP"
 .screen.on { display: flex; }
 #scrTitle { background: radial-gradient(ellipse at 50% 40%, #24345e, #0b1022 70%); }
 .logo { display: flex; flex-direction: row; align-items: baseline; justify-content: center; gap: 6px; font-weight: 900; line-height: 1; white-space: nowrap; }
-.logo .l1 { font-size: 150px; color: #fff; -webkit-text-stroke: 3px #2a0500; text-shadow: 0 8px 0 #2a0500; }
-.logo .l2 { font-size: 150px; font-style: italic; padding: 0 .16em; margin: 0 -.16em; /* 斜体のはみ出しまで虹色を塗る */ background: linear-gradient(90deg, #ff4d7a, #ffa040, #ffe45c, #4dffa6, #4dd2ff, #a07bff, #ff4d7a); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: slide 2s linear infinite; filter: drop-shadow(0 8px 0 #2a0500); }
 .lead { margin-top: 26px; font-size: 24px; font-weight: 700; line-height: 1.6; text-align: center; color: #e8e2d6; }
 .legend { display: flex; gap: 34px; margin-top: 34px; }
 .legend .chip { flex-direction: column; gap: 10px; font-size: 22px; }
@@ -289,8 +287,6 @@ body { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP"
 #stage.tall .toast { bottom: calc(var(--kb) + 90px); }
 #stage.tall .demo { bottom: auto; top: 156px; right: 4px; }
 #stage.tall .logo { gap: 4px; }
-#stage.tall .logo .l1 { font-size: 128px; }
-#stage.tall .logo .l2 { font-size: 128px; }
 #stage.tall .lead { font-size: 28px; }
 #stage.tall .legend { gap: 22px; }
 #stage.tall .start { font-size: 44px; margin-top: 56px; }
@@ -363,10 +359,8 @@ body { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP"
 #stage.tall.mode-native.kb-off .kbn { color: #ffffffaa; }
 
 /* 全角の「！！！」は字の間が広いので詰める */
-.logo .l3 { font-size: .6em; align-self: flex-start; margin-top: .1em; color: #fff3a0; -webkit-text-stroke: 1px #ffd23c; text-shadow: 0 0 10px #ffd23c, 0 0 26px #ffb200, 0 0 48px #ff9a0d; animation: twinkle 1.6s ease-in-out infinite; }
 .logo { font-size: 150px; }
 #stage.tall .logo { font-size: 128px; }
-@keyframes twinkle { 50% { transform: rotate(18deg) scale(1.15); filter: brightness(1.3); } }
 
 .share { text-decoration: none; display: inline-block; background: #000; border-color: #ffffff88; }
 
@@ -374,3 +368,19 @@ body { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP"
 #stage.tall .ov-word { top: 150px; height: 338px; }
 #stage.tall .ov-black { height: 488px; }
 #stage.tall .ov-word small { font-size: 26px; }
+
+/* ---------- ロゴ「DOPA打☆」: 1行で、全部ギラギラ ---------- */
+.logo .l1, .logo .l2 { font-style: italic; padding: 0 .14em; margin: 0 -.1em; -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-text-stroke: 2px rgba(255,255,255,.55);
+  background-size: 260% 100%, 100% 100%;
+  animation: shine 2.2s linear infinite, glowHue 3s linear infinite;
+  filter: drop-shadow(0 6px 0 #2a0500) drop-shadow(0 0 6px rgba(255,255,255,.75)) drop-shadow(0 0 20px var(--glow, #ff4dd2)); }
+/* 白い光の筋が流れる＋虹色(DOPA)・金色(打) */
+.logo .l2 { background-image: linear-gradient(110deg, transparent 38%, rgba(255,255,255,.95) 48%, transparent 58%), linear-gradient(90deg, #ff4d7a, #ffa040, #ffe45c, #4dffa6, #4dd2ff, #a07bff, #ff4d7a); }
+.logo .l1 { background-image: linear-gradient(110deg, transparent 38%, rgba(255,255,255,.95) 48%, transparent 58%), linear-gradient(180deg, #fffbe0 0%, #ffe066 35%, #ffb31a 60%, #fff3a8 78%, #c47a00 100%); animation-delay: -.6s, 0s; }
+.logo .l3 { font-size: .6em; align-self: flex-start; margin-top: .05em; color: #fffbe0; -webkit-text-stroke: 1px #ffd23c;
+  text-shadow: 0 0 6px #fff, 0 0 14px #ffe066, 0 0 30px #ffb200, 0 0 56px #ff4dd2; animation: twinkle 1.1s ease-in-out infinite; }
+@keyframes shine { 0% { background-position: 130% 0, 0 0; } 100% { background-position: -130% 0, 0 0; } }
+@keyframes glowHue { 0% { --glow: #ff4dd2; } 33% { --glow: #4dd2ff; } 66% { --glow: #ffe066; } 100% { --glow: #ff4dd2; } }
+@keyframes twinkle { 0%, 100% { transform: rotate(0) scale(1); filter: brightness(1); } 50% { transform: rotate(20deg) scale(1.22); filter: brightness(1.6); } }
+@property --glow { syntax: "<color>"; inherits: false; initial-value: #ff4dd2; }
