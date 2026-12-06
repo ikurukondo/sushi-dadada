@@ -139,7 +139,7 @@ body { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP"
 .ov-flash.white { background: #fff; }
 @keyframes flash { 0% { opacity: .95; } 100% { opacity: 0; } }
 
-.ov-word { inset: 0; z-index: 34; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; }
+.ov-word { left: 0; right: 0; top: 76px; height: 350px; z-index: 34; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; }
 .ov-word.go { animation: wordIn 2s cubic-bezier(.2,1.4,.4,1) forwards; }
 .ov-word.long.go { animation-duration: 2.6s; }
 .ov-word .w { position: relative; font-weight: 900; font-size: var(--fs, 190px); line-height: 1.05; text-align: center; white-space: pre; }
@@ -170,9 +170,9 @@ body { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP"
 .ov-cut[data-c="4"] { border-image: linear-gradient(90deg, #ff4d7a, #ffe45c, #4dffa6, #4dd2ff, #a07bff) 1; } .ov-cut[data-c="4"] b { color: #fff; text-shadow: 0 0 16px #fff, 0 0 30px #a07bff; }
 @keyframes cutIn { 0% { opacity: 1; transform: translateX(100%); } 14% { transform: translateX(0); } 82% { opacity: 1; transform: translateX(-2%); } 100% { opacity: 0; transform: translateX(-100%); } }
 
-.ov-black { inset: 0; z-index: 40; background: #000; opacity: 0; }
+.ov-black { left: 0; right: 0; top: 0; height: 432px; z-index: 40; background: #000; opacity: 0; }
 .ov-black.on { opacity: 1; }
-#game.crt { animation: crt .32s ease-in forwards; }
+.lane.crt { animation: crt .32s ease-in forwards; }
 @keyframes crt { 0% { transform: none; filter: none; } 45% { transform: scale(1, .006); filter: brightness(4); } 100% { transform: scale(0, .006); filter: brightness(6); } }
 
 #game.fx-gold::after, #game.fx-rainbow::after { content: ""; position: absolute; inset: 0; z-index: 17; pointer-events: none; }
@@ -371,3 +371,8 @@ body { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP"
 .logo .l2 .ex { letter-spacing: -.38em; padding-right: .38em; }
 
 .share { text-decoration: none; display: inline-block; background: #000; border-color: #ffffff88; }
+
+/* スマホ縦: 大きな文字と暗転は、レーンと上の帯の範囲 */
+#stage.tall .ov-word { top: 150px; height: 338px; }
+#stage.tall .ov-black { height: 488px; }
+#stage.tall .ov-word small { font-size: 26px; }

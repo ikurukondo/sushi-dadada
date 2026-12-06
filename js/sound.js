@@ -1,7 +1,7 @@
 // 音。すべてその場の電子音で鳴らしている(打鍵=青軸風、当たり=パチスロのキュイン風)。
 // 録音した効果音に差し替えるときは、この中の各関数の中身だけを入れ替える(呼ぶ側は変えなくてよい)。
 (function (global) {
-  let ctx = null, master = null, sfx = null, bgmBus = null, comp = null, jp = null, muted = false;
+  let ctx = null, master = null, sfx = null, bgmBus = null, keyBus = null, comp = null, jp = null, muted = false;
   // 歪み(大きい音ほど潰れる)
   function distCurve(k) { const n = 2048, c = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i * 2 / n - 1; c[i] = (1 + k) * x / (1 + k * Math.abs(x)); } return c; }
   // 残響(パチンコホールのような広がり)
@@ -22,7 +22,8 @@
     master = ctx.createGain(); master.gain.value = muted ? 0 : 0.8;
     sfx = ctx.createGain(); sfx.gain.value = 0.9;
     bgmBus = ctx.createGain(); bgmBus.gain.value = 0.22;
-    sfx.connect(master); bgmBus.connect(master); master.connect(comp); comp.connect(ctx.destination);
+    keyBus = ctx.createGain(); keyBus.gain.value = 0.9;   // 打鍵・ミスの音(暗転の無音でも鳴らす)
+    sfx.connect(master); bgmBus.connect(master); keyBus.connect(master); master.connect(comp); comp.connect(ctx.destination);
     jp = ctx.createGain(); jp.gain.value = 1;
     const shaper = ctx.createWaveShaper(); shaper.curve = distCurve(6); shaper.oversample = "4x";
     const tame = ctx.createBiquadFilter(); tame.type = "lowpass"; tame.frequency.value = 7500;
@@ -134,19 +135,19 @@
       if (!ctx) return;
       S.click();
       const step = Math.min(14, Math.floor(combo / 4)), oct = Math.floor(step / 5), n = 24 + PENTA[step % 5] + oct * 12;
-      tone(hz(n), now() + 0.002, 0.05, { type: "triangle", gain: 0.035 });
+      tone(hz(n), now() + 0.002, 0.05, { type: "triangle", gain: 0.035, bus: keyBus });
     },
     // 青軸の音だけ(ミスのときも鳴らす)
     click() {
       if (!ctx) return;
       const t = now(), v = 0.92 + Math.random() * 0.16;
-      noise(t, 0.011, { gain: 0.55 * v, type: "bandpass", f0: 4300 * v, q: 2.8 });          // カチッ(押した瞬間)
-      tone(2900 * v, t, 0.016, { type: "square", gain: 0.05, lp: 7000 });
-      noise(t + 0.006, 0.028, { gain: 0.28, type: "lowpass", f0: 1100 });                  // コッ(底に当たる)
-      tone(175 * v, t + 0.006, 0.035, { type: "sine", gain: 0.2 });
-      noise(t + 0.058 + Math.random() * 0.012, 0.008, { gain: 0.2 * v, type: "bandpass", f0: 3500, q: 2.2 });   // チャッ(戻る)
+      noise(t, 0.011, { gain: 0.55 * v, type: "bandpass", f0: 4300 * v, q: 2.8, bus: keyBus });          // カチッ(押した瞬間)
+      tone(2900 * v, t, 0.016, { type: "square", gain: 0.05, lp: 7000, bus: keyBus });
+      noise(t + 0.006, 0.028, { gain: 0.28, type: "lowpass", f0: 1100, bus: keyBus });                  // コッ(底に当たる)
+      tone(175 * v, t + 0.006, 0.035, { type: "sine", gain: 0.2, bus: keyBus });
+      noise(t + 0.058 + Math.random() * 0.012, 0.008, { gain: 0.2 * v, type: "bandpass", f0: 3500, q: 2.2, bus: keyBus });   // チャッ(戻る)
     },
-    miss() { if (!ctx) return; const t = now(); tone(140, t, 0.12, { type: "square", gain: 0.08, slideTo: 90, lp: 900 }); },
+    miss() { if (!ctx) return; const t = now(); tone(140, t, 0.12, { type: "square", gain: 0.08, slideTo: 90, lp: 900, bus: keyBus }); },
     // 皿を打ち切った
     plateDone() { if (!ctx) return; const t = now(); tone(hz(24), t, 0.08, { type: "triangle", gain: 0.18 }); tone(hz(31), t + 0.05, 0.12, { type: "triangle", gain: 0.18 }); },
     // 皿の色が出た(0白 1青 2赤 3金 4虹)。赤から上はパチスロの「キュイン」

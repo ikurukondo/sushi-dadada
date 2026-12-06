@@ -148,7 +148,7 @@
   let last = performance.now();
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    if (G.state === "play" && !G.block) step(dt);
+    if (G.state === "play") step(dt);   // 演出の間も時間と皿は止めない(打ち続けられる)
     if (G.moneyShown !== G.money) {
       const d = G.money - G.moneyShown;
       G.moneyShown += Math.abs(d) < 5 ? d : d * Math.min(1, dt * 9);
@@ -230,9 +230,9 @@
     const c = dishAt(p); fx.burst(c.x, c.y - 40, { n: 10, colors: ["#fff", "#ffe066"], spd: 240, life: .4 });
     const freeze = G.forceFreeze || Math.random() < FREEZE_P[G.settei - 1];
     G.forceFreeze = false;
-    if (freeze) queueBlock(() => freezeSeq(p));
-    else if (p.revive) queueBlock(() => reviveSeq(p));
-    else if (p.tier === 4) queueBlock(() => rainbowSeq(p));
+    if (freeze) queueFx(() => freezeSeq(p));
+    else if (p.revive) queueFx(() => reviveSeq(p));
+    else if (p.tier === 4) queueFx(() => rainbowSeq(p));
     else if (p.tier === 3) goldSeq(p);
     else { openLid(p, p.tier); revealFx(p, p.tier); afterReveal(p, p.tier); }
     if (!G.rush) normalMarquee();
@@ -295,15 +295,14 @@
       }
       rushMarquee();
     } else if (!G.rushPending && (G.noMiss >= RUSH_ENTRY || (tier === 3 && Math.random() < .2) || (tier === 4 && Math.random() < .5))) {
-      G.rushPending = true; queueBlock(rushIn);
+      G.rushPending = true; queueFx(rushIn);
     }
   }
 
-  // 演出で画面を止める(止めている間は時間も皿も止まる)。順番に1つずつ流す
-  function queueBlock(fn) {
-    G.block++;
+  // 大きな演出を順番に1つずつ流す。演出の間も打つ手・時間・皿は止めない
+  function queueFx(fn) {
     const id = runId, st = G;
-    st.chain = st.chain.then(() => (id === runId ? fn() : null)).catch(e => console.error(e)).finally(() => { st.block--; });
+    st.chain = st.chain.then(() => (id === runId ? fn() : null)).catch(e => console.error(e));
   }
 
   // 金: フタが震えてから開く(打つ手は止めない)
@@ -332,9 +331,9 @@
     await sleep(520); if (id !== runId) return;
     p.el.classList.add("dying"); Sound.yokoku(2);
     await sleep(560); if (id !== runId) return;
-    Sound.cut(); game.classList.remove("shake", "shake-l", "shake-xl"); game.classList.add("crt");
+    Sound.cut(); lane.classList.add("crt"); setTimeout(() => { if (id === runId) $("ovBlack").classList.add("on"); }, 300);
     await sleep(1350); if (id !== runId) return;
-    game.classList.remove("crt"); p.el.classList.remove("dying");
+    lane.classList.remove("crt"); $("ovBlack").classList.remove("on"); p.el.classList.remove("dying");
     const f = $("ovFlash"); f.className = "ov-flash long rainbow"; retrigger(f, "go");
     Sound.boom(); Haptic.boom(); shake("xl"); edge("rainbow"); glow("fx-rainbow", 4200);
     setTier(p, 4);
@@ -356,7 +355,7 @@
     const id = runId; log("freeze");
     await sleep(250); if (id !== runId) return;
     Sound.cut(); $("ovBlack").classList.add("on");
-    await sleep(1700); if (id !== runId) return;
+    await sleep(1400); if (id !== runId) return;
     $("ovBlack").classList.remove("on");
     flash("rainbow"); Sound.boom(); Haptic.boom(); shake("xl"); glow("fx-rainbow", 4500); fx.rain(Fx.RAINBOW, 170);
     word("大将の\n気まぐれ", "流れている皿が、ぜんぶ虹に", "rainbow", true);
@@ -426,7 +425,8 @@
     const el = $("ovWord"), len = Math.max(...text.split("\n").map(l => l.length));
     el.dataset.c = c;
     $("ovWordBack").textContent = text; $("ovWordFront").textContent = text;
-    el.style.setProperty("--fs", (len <= 2 ? 220 : len === 3 ? 190 : len === 4 ? 165 : len === 5 ? 140 : 120) + "px");
+    const lines = text.split("\n").length, base = len <= 2 ? 170 : len === 3 ? 150 : len === 4 ? 130 : len === 5 ? 115 : 100;
+    el.style.setProperty("--fs", Math.round(base * (lines > 1 ? 0.72 : 1) * (TALL ? 0.9 : 1)) + "px");
     $("ovWordSub").textContent = sub; $("ovWordSub").style.display = sub ? "" : "none";
     el.classList.toggle("long", long); retrigger(el, "go");
   }
@@ -481,7 +481,8 @@
     G.state = "end"; G.active = null; G.typer = null; renderPrompt();
     Sound.bgm(null); Sound.count(0);
     word("おあいそ！", "時間です", "gold");
-    await sleep(1800); if (id !== runId) return;
+    await Promise.race([G.chain, sleep(4000)]); if (id !== runId) return;
+    await sleep(1500); if (id !== runId) return;
     showResult();
   }
   function toTitle() {
@@ -584,7 +585,7 @@
     const v = nativeText();
     if (v.length < nBase) nBase = v.length;
     const seg = v.slice(nBase);
-    if (G.state !== "play" || !G.active || !G.typer || !G.typer.update || G.block) return;
+    if (G.state !== "play" || !G.active || !G.typer || !G.typer.update) return;
     if (/[a-zA-Z]/.test(seg)) toast("日本語のキーボード（かな）にしてください");
     else if (/[\u4e00-\u9fff]/.test(seg)) toast("変換せず、ひらがなのまま打ってください（ライブ変換はオフに）");
     const p = G.active, ty = G.typer, prev = nLast || { m: 0, pend: "", wrong: "", len: 0 };
@@ -614,7 +615,7 @@
   nIn.addEventListener("focus", () => stage.classList.remove("kb-off"));
   nIn.addEventListener("blur", () => stage.classList.add("kb-off"));
   stage.classList.add("kb-off");
-  setInterval(() => { if (NATIVE && G.state === "play" && !G.block && G.typer && G.typer.update) nativeEval(); }, 250);   // 演出の間に打った字も、あとで読む
+  setInterval(() => { if (NATIVE && G.state === "play" && G.typer && G.typer.update) nativeEval(); }, 250);   // 取りこぼし防止に、ときどき読み直す
 
   /* ---------- キー入力 ---------- */
   // キーボード・画面のキー・タップを、ここに集める(k は1文字か " " "Enter" "Escape" "tap")
@@ -625,7 +626,7 @@
     if (G.state === "result") { if (G.resultReady && (k === " " || k === "Enter" || k === "tap")) startCount(); return; }
     if (k === "BS") { if (G.state === "play" && G.typer && G.typer.pend) { G.typer.pend = ""; Sound.click(); renderPrompt(); } return; }
     if (G.state !== "play" || (k.length !== 1 && k !== "MOD") || k === " ") return;
-    if (G.block || !G.typer) return;
+    if (!G.typer) return;
     handleChar(KANA ? k : k.toLowerCase());
   }
   function toggleMute() { Sound.init(); const m = Sound.toggleMute(); $("muteState").textContent = m ? "オフ" : "オン"; }
@@ -764,7 +765,7 @@
       if (f === "time") { G.timeLeft += 30; return; }
       if (G.state !== "play") { toast("遊んでいる間に押してください"); return; }
       if (f === "freeze") { G.forceFreeze = true; toast("次に打ち切った皿でフリーズ"); return; }
-      if (f === "rush") { if (!G.rush && !G.rushPending) { G.rushPending = true; queueBlock(rushIn); } return; }
+      if (f === "rush") { if (!G.rush && !G.rushPending) { G.rushPending = true; queueFx(rushIn); } return; }
       const cand = G.plates.filter(p => !p.done && p !== G.active).sort((a, b) => a.x - b.x)[0];
       if (cand) { roll(cand, f); toast("次の皿にセットしました"); } else G.forceNext.push(f);
     });
