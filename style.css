@@ -338,11 +338,6 @@ body { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP"
 .fk .pop em[data-d="4"] { left: 130px; top: 180px; }
 .fk .pop em.on { background: #0a84ff; color: #fff; transform: scale(1.06); }
 
-/* iPhone の触覚用の透明ラベル(キーの上に重ねる) */
-.hapt { position: absolute; inset: 0; z-index: 1; -webkit-tap-highlight-color: transparent; touch-action: none; }
-.hapt input { position: absolute; width: 1px; height: 1px; margin: 0; visibility: hidden; }
-.no-hapt .hapt { display: none; }
-#hapBtn[hidden] { display: none; }
 /* 「へい、らっしゃい！」は1行に収める(スマホは字を小さく) */
 #scrCount b.word { white-space: nowrap; }
 #stage.tall #scrCount b.word { font-size: 76px; }

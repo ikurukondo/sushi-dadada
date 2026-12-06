@@ -211,7 +211,7 @@
       if (G.typer.done()) completePlate(p);
     } else {
       G.misses++; p.miss++; G.combo = 0;
-      Sound.click(); Sound.miss(); Haptic.miss(); renderCombo(); setHeat();
+      Sound.click(); Sound.miss(); renderCombo(); setHeat();
       if (KANA && ch !== "MOD") { const m = $("missChar"); m.textContent = ch; retrigger(m, "go"); }
       retrigger($("prompt"), "miss");
     }
@@ -253,7 +253,6 @@
   function revealFx(p, tier, silent) {
     const c = dishAt(p);
     if (!silent) Sound.reveal(tier);
-    if (tier >= 2) Haptic.hit(tier);
     if (tier === 0) fx.burst(c.x, c.y, { n: 8, colors: ["#fff"], spd: 180, life: .4 });
     if (tier === 1) { fx.burst(c.x, c.y, { n: 18, colors: Fx.BLUE, spd: 260, life: .5 }); fx.ring(c.x, c.y, "#5ab4ff", 90, 6); }
     if (tier === 2) { fx.burst(c.x, c.y, { n: 34, colors: Fx.RED, spd: 420, life: .7 }); fx.ring(c.x, c.y, "#ff3b55", 120, 8); shake(); }
@@ -335,7 +334,7 @@
     await sleep(1350); if (id !== runId) return;
     lane.classList.remove("crt"); $("ovBlack").classList.remove("on"); p.el.classList.remove("dying");
     const f = $("ovFlash"); f.className = "ov-flash long rainbow"; retrigger(f, "go");
-    Sound.boom(); Haptic.boom(); shake("xl"); edge("rainbow"); glow("fx-rainbow", 4200);
+    Sound.boom(); shake("xl"); edge("rainbow"); glow("fx-rainbow", 4200);
     setTier(p, 4);
     const c = dishAt(p);
     fx.burst(c.x, c.y, { n: 240, colors: Fx.RAINBOW, spd: 1150, life: 1.5, size: 4.4, gravity: 520 });
@@ -357,7 +356,7 @@
     Sound.cut(); $("ovBlack").classList.add("on");
     await sleep(1400); if (id !== runId) return;
     $("ovBlack").classList.remove("on");
-    flash("rainbow"); Sound.boom(); Haptic.boom(); shake("xl"); glow("fx-rainbow", 4500); fx.rain(Fx.RAINBOW, 170);
+    flash("rainbow"); Sound.boom(); shake("xl"); glow("fx-rainbow", 4500); fx.rain(Fx.RAINBOW, 170);
     word("大将の\n気まぐれ", "流れている皿が、ぜんぶ虹に", "rainbow", true);
     G.counts.freeze++;
     G.plates.filter(q => !q.done).forEach(q => {
@@ -373,7 +372,7 @@
     if (G.state !== "play") { G.rushPending = false; return; }
     G.rush = 1; G.rushLeft = RUSH_SET; G.counts.rushSets++; G.noMiss = 0; G.rushPending = false;
     game.classList.add("is-rush"); rushMarquee();
-    flash("rainbow"); shake("l"); fx.rain(Fx.RAINBOW, 120); Sound.rushIn(); Haptic.rush(); Sound.bgm("rush");
+    flash("rainbow"); shake("l"); fx.rain(Fx.RAINBOW, 120); Sound.rushIn(); Sound.bgm("rush");
     word("特上\nRUSH", `金と虹が出やすい　・　${RUSH_SET}皿ごとに継続 ${Math.round(RUSH_KEEP * 100)}%`, "rainbow", true);
     G.plates.filter(p => !p.done && p !== G.active && !p.locked).forEach(p => roll(p));   // 待っている皿も引き直す
     await sleep(1700);
@@ -643,10 +642,9 @@
   // スマホ用の画面のキーボード
   const KB_ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm-"];
   $("kb").innerHTML = KB_ROWS.map(r => `<div class="kr">${[...r].map(c => `<div class="key" role="button" data-k="${c}">${c === "-" ? "ー" : c}</div>`).join("")}</div>`).join("");
-  $("kb").querySelectorAll(".key").forEach(Haptic.attach);
   $("kb").addEventListener("pointerdown", e => {
     const b = e.target.closest(".key"); if (!b) return;
-    e.preventDefault(); retrigger(b, "hit"); Haptic.tap(); press(b.dataset.k);
+    e.preventDefault(); retrigger(b, "hit"); press(b.dataset.k);
   });
   // スマホ用のかなキーボード(フリック)。押したまま指を動かした向きの字が入る
   // iPhone の日本語キーボード(かな)と同じ 5列×4段。左右の列は位置合わせのため(⌫だけ「打ちかけの字を消す」)
@@ -675,7 +673,6 @@
     return d;
   }
   function popAt(b, d) { b.querySelectorAll(".pop em").forEach(e => e.classList.toggle("on", +e.dataset.d === d)); }
-  $("kbk").querySelectorAll(".fk, .fn").forEach(Haptic.attach);
   function commitFlick(id) {
     const f = flicks.get(id); if (!f) return;
     flicks.delete(id); clearTimeout(f.timer); f.b.classList.remove("press", "guide", "flick");
@@ -696,7 +693,6 @@
     if (!key) return;
     e.preventDefault();
     [...flicks.keys()].forEach(id => { if (id !== e.pointerId) commitFlick(id); });   // 前の指の字を先に入れる
-    Haptic.tap();
     if (key.classList.contains("fn")) { retrigger(key, "hit"); if (key.dataset.fn === "bs") press("BS"); return; }
     if (key.dataset.k === "MOD") { retrigger(key, "hit"); press("MOD"); return; }      // ^^ は押した瞬間に効かせる
     try { key.setPointerCapture(e.pointerId); } catch (err) { /* 動作確認の疑似タッチでは取れない */ }
@@ -736,18 +732,15 @@
     paintInput(); layout();
   });
   paintInput(); layout();
-  $("hapBtn").hidden = !(TOUCH && Haptic.available);   // 振動のボタンはスマホのときだけ
-  $("hapState").textContent = Haptic.on ? "オン" : "オフ";
-  $("hapBtn").addEventListener("pointerup", e => { e.stopPropagation(); $("hapState").textContent = Haptic.toggle() ? "オン" : "オフ"; Haptic.tap(); });
 
   // 画面をタップして始める・もう一度(音を鳴らせるようにするのも、このタップで行う)
-  $("scrTitle").addEventListener("pointerup", e => { if (e.target.closest("#muteBtn, #modeBtn, #hapBtn, #flickBtn")) return; nativeFocus(); press("tap"); });
+  $("scrTitle").addEventListener("pointerup", e => { if (e.target.closest("#muteBtn, #modeBtn, #flickBtn")) return; nativeFocus(); press("tap"); });
   $("muteBtn").addEventListener("pointerup", e => { e.stopPropagation(); toggleMute(); });
   $("scrResult").addEventListener("pointerup", e => { if (e.target.closest("#toTitleBtn")) return; if (G.resultReady) nativeFocus(); press("tap"); });
   game.addEventListener("pointerup", e => { if (NATIVE && G.state !== "title" && !e.target.closest("#quitBtn")) nativeFocus(); });
   // タップのあとにブラウザが送る「マウスを押した」扱いの動きで入力欄から外れないよう、タップの最後(click)でも戻す
   ["scrTitle", "scrResult", "scrCount", "game"].forEach(id => $(id).addEventListener("click", e => {
-    if (!NATIVE || e.target.closest("#muteBtn, #modeBtn, #hapBtn, #flickBtn, #toTitleBtn, #quitBtn, #shareBtn")) return;
+    if (!NATIVE || e.target.closest("#muteBtn, #modeBtn, #flickBtn, #toTitleBtn, #quitBtn, #shareBtn")) return;
     if (id === "scrTitle" || G.state !== "title") nativeFocus();
   }));
   $("toTitleBtn").addEventListener("pointerup", e => { e.stopPropagation(); press("Escape"); });
