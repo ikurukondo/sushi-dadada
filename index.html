@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000000">
+<title>寿司DA•DA•DA！！！</title>
+<meta name="description" content="流れてくるネタを打って食べる、寿司タイピング。皿の色はフタを開けるまでわからない。金・虹・復活・フリーズ・特上RUSH。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="寿司DA•DA•DA！！！">
+<meta property="og:description" content="流れてくるネタを打って食べる、寿司タイピング。皿の色はフタを開けるまでわからない。">
+<meta property="og:url" content="https://ikurukondo.github.io/sushi-dadada/">
+<meta property="og:image" content="https://ikurukondo.github.io/sushi-dadada/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%A3%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="wrap">
+  <div id="stage">
+    <div id="game">
+      <div class="bg" id="bg"></div>
+
+      <header class="hud">
+        <div class="timer">
+          <div class="timerBar"><i id="timerFill"></i></div>
+          <b id="timerNum">90</b>
+        </div>
+        <div class="marquee" id="marquee"><span id="marqueeText">いらっしゃい</span></div>
+        <div class="money"><small>お会計</small><b id="money">¥0</b></div>
+      </header>
+
+      <section class="lane" id="lane">
+        <div class="belt" id="belt"></div>
+      </section>
+
+      <section class="counter">
+        <div class="prompt" id="prompt">
+          <div class="pDisp" id="pDisp"></div>
+          <div class="pKana" id="pKana"></div>
+          <div class="pRoma" id="pRoma"><span id="pTyped"></span><span id="pPend"></span><span id="pWrong"></span><span id="pRest"></span></div>
+        </div>
+        <div class="missChar" id="missChar"></div>
+        <div class="combo" id="comboBox"><b id="combo">0</b><small>コンボ</small></div>
+      </section>
+
+      <footer class="foot">
+        <div class="stack" id="stack"></div>
+        <div class="keys">Esc でやめる</div>
+        <button class="quit" id="quitBtn">やめる</button>
+      </footer>
+
+      <div class="kb" id="kb"></div>
+      <div class="kbk" id="kbk"></div>
+      <div class="kbn" id="kbn">キーボードが出ていないときは、画面をタップ</div>
+
+    </div>
+    <canvas id="fx"></canvas>
+
+    <div class="ov-edge" id="ovEdge"></div>
+    <div class="ov-flash" id="ovFlash"></div>
+    <div class="ov-banner" id="ovBanner"><b id="ovBannerText"></b><small id="ovBannerSub"></small></div>
+    <div class="ov-cut" id="ovCut"><span class="face">🧑‍🍳</span><b id="ovCutText"></b></div>
+    <div class="ov-word" id="ovWord">
+      <div class="w"><i class="back" id="ovWordBack"></i><i class="front" id="ovWordFront"></i></div>
+      <small id="ovWordSub"></small>
+    </div>
+    <div class="ov-black" id="ovBlack"></div>
+
+    <!-- はじめの画面 -->
+    <div class="screen on" id="scrTitle">
+      <div class="logo"><span class="l1">寿司</span><span class="l2">DA•DA•DA<span class="ex">！！！</span></span></div>
+      <p class="lead">流れてくるネタを打って食べる。<br>皿の色は、フタを開けるまでわからない。</p>
+      <div class="legend" id="legend"></div>
+      <div class="start" id="startText">スペースキーで開店</div>
+      <p class="note"><span class="pcOnly">入力は英数（半角）にしてください　・　M で</span><button class="mute" id="muteBtn">音：<span id="muteState">オン</span></button><button class="mute tallOnly" id="modeBtn">入力：<span id="modeState">かな</span></button><button class="mute" id="hapBtn" hidden>振動：<span id="hapState">オン</span></button><button class="mute tallOnly" id="flickBtn">フリック：<span id="flickState">ふつう</span></button></p>
+    </div>
+    <!-- カウントダウン -->
+    <div class="screen" id="scrCount"><b id="countNum">3</b></div>
+    <!-- 結果 -->
+    <div class="screen" id="scrResult">
+      <div class="rCard">
+        <div class="rHead">お会計</div>
+        <div class="rMoney" id="rMoney">¥0</div>
+        <div class="rPlates" id="rPlates"></div>
+        <div class="rStats" id="rStats"></div>
+        <div class="rRow">
+          <div class="rSettei"><small>本日の設定</small><b id="rSettei">？</b></div>
+          <div class="rTitle" id="rTitle"><i id="rRar"></i><b id="rName"></b></div>
+        </div>
+        <div class="rKeys" id="rKeys"><span id="rKeysText">スペースでもう一度　・　Esc でタイトルへ</span><button class="toTitle" id="toTitleBtn">タイトルへ</button><a class="toTitle share" id="shareBtn" href="#" target="_blank" rel="noopener">Xでシェア</a></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <div class="rotate" id="rotate" hidden>スマホは縦向きにすると遊べます</div>
+    <div class="demo" id="demo" hidden>
+      <b>確認用</b>
+      <div>次の皿：
+        <button data-f="red">赤予告</button><button data-f="gold">金</button><button data-f="rainbow">虹</button>
+        <button data-f="revive">復活</button><button data-f="freeze">フリーズ</button><button data-f="rush">RUSH突入</button>
+      </div>
+      <div>設定：<select id="demoSettei"><option value="0">ランダム</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+        <button data-f="time">残り+30秒</button></div>
+    </div>
+  </div>
+</div>
+<input id="nativeIn" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="入力">
+<script src="js/romaji.js"></script>
+<script src="js/kana.js"></script>
+<script src="js/words.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/haptic.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
